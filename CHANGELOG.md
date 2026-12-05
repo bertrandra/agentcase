@@ -17,6 +17,14 @@ When releasing, follow [docs/BUMP_PROCEDURE.md](docs/BUMP_PROCEDURE.md) (§7 for
 
 ## [Unreleased]
 
+### 🚀 Deployment to SiteGround (owner's request 2026-12-05)
+
+- Security: `npm audit` advisories of 2026-12 fixed by overrides (minimatch ^11.0.10, glob ^14.0.7, used only by exceljs's zip writer in
+  Node; the app ships exceljs's own prebuilt bundle). `npm audit --omit=dev`: 0 vulnerabilities.
+
+- `scripts/deploy.sh`: builds the single HTML file and uploads it over SSH as `index.html` and its versioned copy; settings in a
+  git-ignored `scripts/deploy.env` (example in `scripts/deploy.env.example`); `--dry-run`, `--skip-build`, `--no-index`.
+
 ### 🗺️ Process studio: whose process, an organisation lens, four displays of the lifecycle (owner's request 2026-11-13)
 
 - **Whose process** on top of the section: the Portfolio's common process, or a Product's — one that shares the common process ("Give it its
