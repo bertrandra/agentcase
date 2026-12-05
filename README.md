@@ -80,6 +80,18 @@ Ctrl/Cmd+Z undoes and Ctrl/Cmd+Shift+Z or Ctrl+Y redoes any business edit; *Save
 the case embedded; Excel workbooks (parameters, results, due-diligence pack) round-trip with the legacy formats; autosave keeps
 per-tab sessions in IndexedDB and offers them back after a reload.
 
+## Deploy to SiteGround
+
+`tools/deploy-siteground.sh` builds the single HTML file and uploads it over SSH (SiteGround: port 18765, key authentication) as `index.html` plus
+its versioned copy (`AgentCase_vX_Y_EN.html`) into the site's folder; nothing else on the server is touched. Copy
+`tools/deploy-siteground.env.example` to `tools/deploy-siteground.env` (git-ignored) and fill in the host, user and folder from Site Tools > Devs >
+SSH Keys Manager, then:
+
+```bash
+tools/deploy-siteground.sh --dry-run   # build and show what would be uploaded
+tools/deploy-siteground.sh             # build and upload (--skip-build, --no-index, --env FILE: see --help)
+```
+
 ## Run the legacy file
 
 Open `AgentCase_v18_13_EN.html` directly from disk (no build). Advanced persona: `?persona=advanced`, Ctrl/Cmd+Alt+A, or click the
