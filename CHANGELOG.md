@@ -19,8 +19,8 @@ When releasing, follow [docs/BUMP_PROCEDURE.md](docs/BUMP_PROCEDURE.md) (§7 for
 
 ### 🚀 Deployment to SiteGround (owner's request 2026-12-05)
 
-- `tools/deploy-siteground.sh`: builds the single HTML file and uploads it over SSH as `index.html` and its versioned copy; settings in a
-  git-ignored `tools/deploy-siteground.env` (example in `tools/deploy-siteground.env.example`); `--dry-run`, `--skip-build`, `--no-index`.
+- `scripts/deploy.sh`: builds the single HTML file and uploads it over SSH as `index.html` and its versioned copy; settings in a
+  git-ignored `scripts/deploy.env` (example in `scripts/deploy.env.example`); `--dry-run`, `--skip-build`, `--no-index`.
 
 ### 🗺️ Process studio: whose process, an organisation lens, four displays of the lifecycle (owner's request 2026-11-13)
 

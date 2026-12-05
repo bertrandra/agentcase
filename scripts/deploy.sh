@@ -3,7 +3,7 @@
 # key authentication) as index.html, plus its versioned copy (AgentCase_vX_Y_EN.html, named like `npm run release`), into the site's folder.
 # Nothing else on the server is touched or deleted.
 #
-# Settings: environment variables, or a local file tools/deploy-siteground.env (git-ignored; copy tools/deploy-siteground.env.example):
+# Settings: environment variables, or a local file scripts/deploy.env (git-ignored; copy scripts/deploy.env.example):
 #   SG_HOST   SSH host shown in Site Tools > Devs > SSH Keys Manager (e.g. ssh.example.com or the server's IP)    required
 #   SG_USER   SSH user (e.g. u123-abcdefgh)                                                                        required
 #   SG_PATH   target folder on the server (e.g. www/example.com/public_html, or .../public_html/agentcase)         required
@@ -11,15 +11,15 @@
 #   SG_KEY    private key file                                                                                     default: ssh's own
 #   SG_URL    public URL of the deployed page, checked after the upload (HTTP 200)                                optional
 #
-# Usage: tools/deploy-siteground.sh [--dry-run] [--skip-build] [--no-index] [--env FILE]
+# Usage: scripts/deploy.sh [--dry-run] [--skip-build] [--no-index] [--env FILE]
 #   --dry-run      build and show what would be uploaded, upload nothing
 #   --skip-build   upload the existing app/dist/index.html
 #   --no-index     upload only the versioned file (index.html on the server stays as it is)
-#   --env FILE     read the settings from FILE instead of tools/deploy-siteground.env
+#   --env FILE     read the settings from FILE instead of scripts/deploy.env
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-ENV_FILE="$ROOT/tools/deploy-siteground.env"
+ENV_FILE="$ROOT/scripts/deploy.env"
 DRY=0 BUILD=1 INDEX=1
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -39,7 +39,7 @@ SG_PORT="${SG_PORT:-18765}"
 missing=()
 for v in SG_HOST SG_USER SG_PATH; do [ -n "${!v:-}" ] || missing+=("$v"); done
 if [ ${#missing[@]} -gt 0 ] && [ "$DRY" -eq 0 ]; then
-  echo "missing setting(s): ${missing[*]} — set them in $ENV_FILE (see tools/deploy-siteground.env.example) or in the environment" >&2
+  echo "missing setting(s): ${missing[*]} — set them in $ENV_FILE (see scripts/deploy.env.example) or in the environment" >&2
   exit 2
 fi
 
