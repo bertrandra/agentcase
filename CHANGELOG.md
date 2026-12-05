@@ -17,6 +17,13 @@ When releasing, follow [docs/BUMP_PROCEDURE.md](docs/BUMP_PROCEDURE.md) (§7 for
 
 ## [Unreleased]
 
+### 🚀 Deployment: scripts/deploy.sh runs on the SiteGround server too (owner, 2026-12-05)
+
+- The deploy tool runs `scripts/deploy.sh` on the server (in `~/app`) with no settings, and the script stopped asking for `SG_HOST`. Without
+  `SG_HOST` it now installs into a folder of the account: `SG_PATH`, else the account's only site, sub-folder `agentcase`
+  (`~/www/<domain>/public_html/agentcase`, so the site's home page is never replaced). It checks Node.js (20.19+) before building, says what is
+  missing, replaces each file in one step, and `--dry-run` (also `--check`, `--test`) installs nothing. SSH from another computer is unchanged.
+
 ### 🚀 Deployment to SiteGround (owner's request 2026-12-05)
 
 - Security: `npm audit` advisories of 2026-12 fixed by overrides (minimatch ^11.0.10, glob ^14.0.7, used only by exceljs's zip writer in

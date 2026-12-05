@@ -82,15 +82,16 @@ per-tab sessions in IndexedDB and offers them back after a reload.
 
 ## Deploy to SiteGround
 
-`scripts/deploy.sh` builds the single HTML file and uploads it over SSH (SiteGround: port 18765, key authentication) as `index.html` plus
-its versioned copy (`AgentCase_vX_Y_EN.html`) into the site's folder; nothing else on the server is touched. Copy
-`scripts/deploy.env.example` to `scripts/deploy.env` (git-ignored) and fill in the host, user and folder from Site Tools > Devs >
-SSH Keys Manager, then:
+`scripts/deploy.sh` builds the single HTML file (Node.js 20.19+, 22 recommended) and installs it as `index.html` plus its versioned copy
+(`AgentCase_vX_Y_EN.html`); nothing else in the target folder is touched.
 
-```bash
-scripts/deploy.sh --dry-run   # build and show what would be uploaded
-scripts/deploy.sh             # build and upload (--skip-build, --no-index, --env FILE: see --help)
-```
+- **On the server** (a deploy tool that checks the repository out on the SiteGround account and runs the script): no setting needed when the
+  account holds one site: it goes to `~/www/<domain>/public_html/agentcase` (https://&lt;domain&gt;/agentcase/), never over the site's home page.
+  Set `SG_PATH` for another folder.
+- **From another computer**: set `SG_HOST`, `SG_USER`, `SG_PATH` (Site Tools > Devs > SSH Keys Manager); it uploads over SSH (port 18765).
+
+Settings go in `scripts/deploy.env` (git-ignored; see `scripts/deploy.env.example`) or the environment. `scripts/deploy.sh --dry-run` checks the
+target and builds without installing; `--help` lists the options.
 
 ## Run the legacy file
 
