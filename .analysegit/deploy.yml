@@ -1,0 +1,14 @@
+# Deployment by analyseGit (https://github.com/bertrandra/analyseGit), command "auto": a local copy of the app on an OrbStack machine
+# of the Mac, served by nginx at http://<machine>.orb.local:8080. analyseGit reads this file at the deployed commit and builds the
+# whole script from it (machine, components, build, publication).
+# The SiteGround deployment is not described here: it runs scripts/deploy.sh, given explicitly as the target's command.
+version: 1
+base: ubuntu-24.04
+components:
+  node: "22"          # as in CI (.github/workflows/app.yml)
+app:
+  dir: app
+  build:
+    - npm ci
+    - npm run build   # the single offline HTML file: app/dist/index.html
+  static: dist        # served by nginx; no server process
