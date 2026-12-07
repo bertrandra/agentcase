@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "counts": {"files":1440,"tagged":759,"tests":482},
+ "counts": {"files":1440,"tagged":759,"tests":483},
  "zones": [
   {"id":"rate-card-team","modules":10,"tmed":206,"tmax":410},
   {"id":"scope-automation","modules":27,"tmed":84,"tmax":417},
@@ -1151,6 +1151,7 @@
   ["tests/ui/sections/plan.test.tsx","0-19","8,11,13,47"],
   ["tests/ui/sections/process-canvas-drag.test.tsx","0-19","8,11,13,19"],
   ["tests/ui/sections/process-canvas-edit.test.tsx","0-19","8,11,13,19"],
+  ["tests/ui/sections/process-canvas-export.test.ts","","11"],
   ["tests/ui/sections/process-canvas-select.test.tsx","0-19","8,11,13,19"],
   ["tests/ui/sections/process-canvas-tools.test.tsx","0-19","8,11,13,19"],
   ["tests/ui/sections/process-canvas-touch.test.tsx","0-19","8,11,13,19"],
