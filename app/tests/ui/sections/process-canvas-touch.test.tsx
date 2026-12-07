@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
 import '../../helpers/pointerShim';   // jsdom has no PointerEvent
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, canvasTestSetup, fireEvent, more, Process, render } from '../../helpers/processCanvas';
+import { identityGeometry } from '../../helpers/svgGeometry';
 
 /**
  * 🧩 Process canvas on a touch screen (AGE-130, criteria C2): a finger on an activity that is not selected pans the canvas, two fingers pinch
- * (zoom at their midpoint). The long press needs a real layout (getScreenCTM): tools/e2e-bpmn-editor.mjs covers it.
+ * (zoom at their midpoint), and a press held on an activity (500 ms) opens its menu.
  */
 canvasTestSetup();
 
@@ -46,5 +47,28 @@ describe('Process canvas touch gestures', { timeout: 90_000 }, () => {
       fireEvent.pointerUp(canvas(), { pointerId: 1, pointerType: 'touch', clientX: 300, clientY: 200 });
       fireEvent.pointerUp(canvas(), { pointerId: 2, pointerType: 'touch', clientX: 400, clientY: 200 });
     });
+  });
+});
+
+describe('Process canvas long press (touch)', { timeout: 90_000 }, () => {
+  let undo: () => void;
+  beforeEach(() => { vi.useFakeTimers(); undo = identityGeometry(); });
+  afterEach(() => { undo(); vi.useRealTimers(); });
+  it('a press held on an activity for 500 ms opens its menu, and not before', () => {
+    render(<Process />);
+    act(() => { fireEvent.pointerDown(activity('A002'), { pointerId: 1, pointerType: 'touch', button: 0, buttons: 1, clientX: 450, clientY: 1600 }); });
+    act(() => { vi.advanceTimersByTime(499); });
+    expect(document.querySelector('[role=menu]')).toBeNull();
+    act(() => { vi.advanceTimersByTime(1); });
+    expect(document.querySelector('[role=menu]')).not.toBeNull();
+  });
+
+  it('a tap shorter than 500 ms does not open the menu', () => {
+    render(<Process />);
+    act(() => { fireEvent.pointerDown(activity('A002'), { pointerId: 1, pointerType: 'touch', button: 0, buttons: 1, clientX: 450, clientY: 1600 }); });
+    act(() => { vi.advanceTimersByTime(499); });
+    act(() => { fireEvent.pointerUp(window, { pointerId: 1, pointerType: 'touch', clientX: 450, clientY: 1600 }); });
+    act(() => { vi.advanceTimersByTime(1000); });
+    expect(document.querySelector('[role=menu]')).toBeNull();
   });
 });
