@@ -56,6 +56,19 @@ describe('Process diagram canvas drag: sub-processes and selections', { timeout:
     expect(['A002', 'A003'].map((id) => readProcess(doc()).activities.find((a) => a.id === id)!.phase)).toEqual([target.phase, target.phase]);
     expect(appStore().getState().history.undo.length).toBe(n + 1);
   });
+  it('an activity dragged onto another role lane of its phase takes that role, and stays in its phase', () => {
+    render(<Process />);
+    const acts = readProcess(doc()).activities, me = acts.find((a) => a.id === 'A002')!;
+    const other = acts.find((a) => a.phase === me.phase && a.id !== me.id && !a.regulatory && a.humanPerformer && a.humanPerformer !== me.humanPerformer)!;
+    expect(other).toBeDefined();
+    dragTo('A002', box(more(other.id).parentElement!));
+    const { actors, activities } = readProcess(doc()), after = activities.find((a) => a.id === 'A002')!;
+    const skillOf = (role: string | undefined) => actors.find((a) => a.id === role)?.teamSkill;
+    // a lane stands for a team skill: the activity takes a role of that skill (not necessarily the other activity's own role)
+    expect(after.humanPerformer).not.toBe(me.humanPerformer);
+    expect(skillOf(after.humanPerformer)).toBe(skillOf(other.humanPerformer));
+    expect(after.phase).toBe(me.phase);
+  });
   it('an activity dropped away from any sub-process stays out of it', () => {
     render(<Process />);
     act(() => { fireEvent.click(more('A002')); });
