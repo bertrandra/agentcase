@@ -4,7 +4,7 @@ import { act, appStore, button, canvasTestSetup, doc, fireEvent, more, Process, 
 
 /**
  * 🧩 Process diagram canvas edits (owner's request 2026-11-04): the ⋯ menu of an activity (edit details, delete), "+ Add activity" opening the
- * activity panel, the phase filter, the role in the activity panel. The drag itself needs a real layout (tools/e2e-bpmn-editor.mjs).
+ * activity panel, the phase filter, the role in the activity panel. The drag: process-canvas-drag.test.tsx.
  */
 canvasTestSetup();
 

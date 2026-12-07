@@ -1,11 +1,14 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest';
+import { downloadText } from '@/ui/sections/refshare/download';
 import { act, appStore, button, canvasTestSetup, doc, fireEvent, more, Process, readProcess, render } from '../../helpers/processCanvas';
+
+vi.mock('@/ui/sections/refshare/download', () => ({ downloadText: vi.fn(), downloadBlob: vi.fn() }));
 
 /**
  * 🧩 Process canvas tools (owner's requests 2026-11-05): Undo / Redo on the canvas, Find, Tidy layout, the keyboard (N / P / Enter), a
- * sub-process collapsed, expanded and renamed, the minimap, the view kept between visits. Box selection, the long press, the drop target and the
- * image export need a real layout (tools/e2e-bpmn-editor.mjs).
+ * sub-process collapsed, expanded and renamed, the minimap, the view kept between visits, the SVG export. The PNG export and the drop target
+ * across lanes need a real layout (tools/e2e-bpmn-editor.mjs).
  */
 canvasTestSetup();
 const frame = () => document.querySelector('.ac-proc-diagram')!;
@@ -77,5 +80,19 @@ describe('Process canvas tools', { timeout: 90_000 }, () => {
     render(<Process />);
     expect(box('Minimap of the whole diagram').checked).toBe(true);
     expect(box('Freeze roles on the left').checked).toBe(true);
+  });
+  it('⬇ SVG exports the whole drawing, not the zoomed window; the ⋯ and band overlays are left out', () => {
+    render(<Process />);
+    const [x, y, w, h] = frame().querySelector('.ac-proc-canvas svg')!.getAttribute('viewBox')!.split(' ');   // the whole drawing, at Fit
+    act(() => { fireEvent.click(frame().querySelector('button[aria-label="Zoom in"]')!); });
+    act(() => { fireEvent.click(button('⬇ SVG')); });
+    expect(downloadText).toHaveBeenCalledTimes(1);
+    const [file, text, mime] = vi.mocked(downloadText).mock.calls[0]!;
+    const whole = { x: +x!, y: +y!, w: +w!, h: +h! };
+    expect(file).toMatch(/^[a-z0-9-]+\.svg$/);
+    expect(mime).toBe('image/svg+xml');
+    expect(text).toContain(`viewBox="${whole.x} ${whole.y} ${whole.w} ${whole.h}"`);
+    expect(text).not.toContain('ac-bpmn-more');
+    expect(text).not.toContain('ac-bpmn-band');
   });
 });
