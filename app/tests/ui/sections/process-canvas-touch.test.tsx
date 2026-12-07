@@ -1,0 +1,50 @@
+// @vitest-environment jsdom
+import '../../helpers/pointerShim';   // jsdom has no PointerEvent
+import { describe, expect, it } from 'vitest';
+import { act, canvasTestSetup, fireEvent, more, Process, render } from '../../helpers/processCanvas';
+
+/**
+ * 🧩 Process canvas on a touch screen (AGE-130, criteria C2): a finger on an activity that is not selected pans the canvas, two fingers pinch
+ * (zoom at their midpoint). The long press needs a real layout (getScreenCTM): tools/e2e-bpmn-editor.mjs covers it.
+ */
+canvasTestSetup();
+
+const frame = () => document.querySelector('.ac-proc-diagram')!;
+const canvas = () => frame().querySelector<HTMLElement>('.ac-proc-canvas')!;
+/** The view box of the canvas's SVG, as [x, y, w, h]. */
+const viewBox = (): number[] => frame().querySelector('.ac-proc-canvas svg')!.getAttribute('viewBox')!.split(' ').map(Number);
+/** The group of an activity (its box, and the ⋯ button inside it). */
+const activity = (id: string): Element => more(id).parentElement!;
+
+describe('Process canvas touch gestures', { timeout: 90_000 }, () => {
+  it('a finger on an activity that is not selected pans the canvas', () => {
+    render(<Process />);
+    expect(activity('A002').querySelector('rect')).not.toBeNull();   // the finger lands on the activity's box
+    expect(frame().querySelector('.ac-proc-live')!.textContent).toBe('No activity selected');
+    const x0 = viewBox()[0]!;
+    act(() => { fireEvent.pointerDown(activity('A002'), { pointerId: 1, pointerType: 'touch', button: 0, buttons: 1, clientX: 100, clientY: 100 }); });
+    act(() => { fireEvent.pointerMove(canvas(), { pointerId: 1, pointerType: 'touch', buttons: 1, clientX: 160, clientY: 100 }); });
+    act(() => { fireEvent.pointerUp(canvas(), { pointerId: 1, pointerType: 'touch', clientX: 160, clientY: 100 }); });
+    // the finger moved right: the drawing follows it, so the visible window moves left
+    expect(viewBox()[0]!).toBeLessThan(x0);
+  });
+
+  it('two fingers pinch to zoom at their midpoint, and back to the first zoom when they come back together', () => {
+    render(<Process />);
+    const w0 = viewBox()[2]!;
+    act(() => {
+      fireEvent.pointerDown(canvas(), { pointerId: 1, pointerType: 'touch', buttons: 1, clientX: 300, clientY: 200 });
+      fireEvent.pointerDown(canvas(), { pointerId: 2, pointerType: 'touch', buttons: 1, clientX: 400, clientY: 200 });
+    });
+    // the fingers go from 100 px apart to 200 px apart: the zoom doubles, so the visible width halves
+    act(() => { fireEvent.pointerMove(canvas(), { pointerId: 2, pointerType: 'touch', buttons: 1, clientX: 500, clientY: 200 }); });
+    expect(viewBox()[2]!).toBeCloseTo(w0 / 2, 6);
+    // back to 100 px apart: the pinch is measured from the gesture's start, so the zoom returns to where it was
+    act(() => { fireEvent.pointerMove(canvas(), { pointerId: 2, pointerType: 'touch', buttons: 1, clientX: 400, clientY: 200 }); });
+    expect(viewBox()[2]!).toBeCloseTo(w0, 6);
+    act(() => {
+      fireEvent.pointerUp(canvas(), { pointerId: 1, pointerType: 'touch', clientX: 300, clientY: 200 });
+      fireEvent.pointerUp(canvas(), { pointerId: 2, pointerType: 'touch', clientX: 400, clientY: 200 });
+    });
+  });
+});
