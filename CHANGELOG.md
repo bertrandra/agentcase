@@ -32,6 +32,13 @@ When releasing, follow [docs/BUMP_PROCEDURE.md](docs/BUMP_PROCEDURE.md) (§7 for
 - `scripts/deploy.sh`: builds the single HTML file and uploads it over SSH as `index.html` and its versioned copy; settings in a
   git-ignored `scripts/deploy.env` (example in `scripts/deploy.env.example`); `--dry-run`, `--skip-build`, `--no-index`.
 
+### 🚀 Local deployment by analyseGit, from the CI's build (owner's request 2026-12-07)
+
+- `.analysegit/deploy.yml`: analyseGit (command "auto") serves a local copy of the app on an OrbStack machine with nginx. It no longer runs
+  `scripts/deploy.sh` (the SiteGround upload) there, and builds nothing: it deploys the CI's build of the commit, so the machine needs no component.
+- CI (`app.yml`): job `check` keeps `app/dist/index.html` as the artifact `agentcase-html` (90 days), and every push to `main` runs the workflow
+  (a commit without a successful run cannot be deployed). Pull requests keep their path filter.
+
 ### 🗺️ Process studio: whose process, an organisation lens, four displays of the lifecycle (owner's request 2026-11-13)
 
 - **Whose process** on top of the section: the Portfolio's common process, or a Product's — one that shares the common process ("Give it its

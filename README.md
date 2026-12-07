@@ -68,9 +68,11 @@ node scripts/sizes.mjs   # largest source files (the 150-line rule)
 
 `npm run check` last measured: 202 test files, 15,339 tests, all passing (about 5 minutes on a small machine). The browser tools need Chromium
 (`PW_MODULE` / `PLAYWRIGHT_BROWSERS_PATH` if Playwright is not resolvable; run them from `app/` as `node ../tools/<tool>.mjs` if an npm script fails). CI
-([`.github/workflows/app.yml`](.github/workflows/app.yml)) runs on pull requests and on pushes to `main` that touch `app/`, `tools/` or the legacy file: job
-`check` (audit, graph, duplication, `npm run check`, build), then in parallel job `e2e` (smoke, flows, performance, parallel run) and job `browser` (UI parity,
-accessibility on golden, the portfolio fixture, dark and dark + high contrast). [`.github/workflows/nightly.yml`](.github/workflows/nightly.yml) runs
+([`.github/workflows/app.yml`](.github/workflows/app.yml)) runs on pull requests that touch `app/`, `tools/`, the docs or the legacy file, and on every
+push to `main`: job `check` (audit, graph, duplication, `npm run check`, build), then in parallel job `e2e` (smoke, flows, performance, parallel run) and
+job `browser` (UI parity, accessibility on golden, the portfolio fixture, dark and dark + high contrast). Job `check` keeps the built file as the artifact
+`agentcase-html` (90 days): analyseGit deploys it, once the whole run has passed, on a local OrbStack machine served by nginx
+([`.analysegit/deploy.yml`](.analysegit/deploy.yml); nothing is built there, so it needs no Node). [`.github/workflows/nightly.yml`](.github/workflows/nightly.yml) runs
 every night at 02:17 UTC: `npm run check` three times (flake detection), the parallel run on all 147 files, `npm run validate:affected`, the documented test
 count and `npm audit --omit=dev`. **`npm run gates`** runs the same steps locally, in the same order (`-- --list` prints them, `-- --nightly` the nightly
 ones); it fails when its step list and the workflows differ.

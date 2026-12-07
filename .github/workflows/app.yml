@@ -2,12 +2,13 @@ name: app
 # The tools/ scripts and the frozen legacy file are inputs of the browser gates, and docs/ (docs/examples/ included), README.md and CHANGELOG.md are
 # read by the suite (docs facts, deviations, portfolio example) and by perf / a11y / e2e-smoke, so a change to any of them runs the workflow too.
 # Every run: line below (with its if:, working directory and timeout-minutes) is mirrored, in the same order, by tools/gates.mjs (`cd app && npm run gates` runs them locally; it fails when the two differ).
+# Every commit pushed to main runs it, whatever it changes: analyseGit deploys the build of a commit's successful run (artifact agentcase-html,
+# .analysegit/deploy.yml), so a commit without a run could not be deployed.
 on:
   pull_request:
     paths: ['app/**', 'tools/**', 'docs/**', 'README.md', 'CHANGELOG.md', 'AgentCase_v*_EN.html', '.github/workflows/app.yml']
   push:
     branches: [main]
-    paths: ['app/**', 'tools/**', 'docs/**', 'README.md', 'CHANGELOG.md', 'AgentCase_v*_EN.html', '.github/workflows/app.yml']
 permissions:
   contents: read
 # A newer push to the same branch or pull request supersedes the run in progress: it is cancelled, the newer commit is checked in full.
@@ -46,6 +47,15 @@ jobs:
       - run: npm run dup          # jscpd over the sorted git-tracked sources of src/ and tests/: fails only on NEW duplicated code (baseline app/dup-baseline.json, same numbers locally)
       - run: npm run check   # typecheck + ESLint (150-line rule, layer rules) + graph freshness + the FULL suite (test:affected is a development aid, never the gate)
       - run: npm run build   # one offline HTML file
+      # The deployable build: analyseGit serves this file once the whole run has passed (.analysegit/deploy.yml). `dist*` is a wildcard on
+      # purpose: the archive then starts at app/ and keeps the folder (dist/index.html), as the manifest expects; with app/dist/index.html it
+      # would hold the bare file (a one-letter class such as dis[t] counts as plain text and does not do it).
+      - uses: actions/upload-artifact@v6
+        with:
+          name: agentcase-html
+          path: app/dist*/index.html
+          if-no-files-found: error
+          retention-days: 90   # a commit older than that can no longer be deployed (rollback)
       - if: failure()
         uses: actions/upload-artifact@v6
         with:
