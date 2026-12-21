@@ -1,11 +1,9 @@
 import { ESLint } from 'eslint';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 
-async function lint(code: string, filePath: string) {
-  const eslint = new ESLint({ cwd: process.cwd() });
-  const [r] = await eslint.lintText(code, { filePath });
-  return r!.messages.map((m) => m.ruleId);
-}
+const eslint = new ESLint({ cwd: process.cwd() });
+beforeAll(async () => { await eslint.lintText('', { filePath: 'src/warm-up.ts' }); });
+async function lint(code: string, filePath: string) { return (await eslint.lintText(code, { filePath }))[0]!.messages.map((m) => m.ruleId); }
 describe('architecture lint rules (G2, G4, edit base)', () => {
   it('UI code cannot import the store write path', async () => {
     expect(await lint("import { appStore } from '@/store/instance';\nexport const x = appStore;\n", 'src/ui/Bad.tsx')).toContain('no-restricted-imports');

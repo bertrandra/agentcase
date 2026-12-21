@@ -1,4 +1,4 @@
-import { cleanup } from '@testing-library/react';
+import { act, cleanup, fireEvent } from '@testing-library/react';
 export { act, fireEvent, render } from '@testing-library/react';
 export { readProcess } from '@/domain/process';
 export { appStore };
@@ -13,6 +13,7 @@ export const doc = () => appStore().getState().doc.BPMN as never;
 export const button = (text: string): HTMLButtonElement => [...document.querySelectorAll('button')].find((b) => b.textContent!.trim() === text)!;
 export const more = (id: string) => [...document.querySelectorAll('.ac-proc-canvas .ac-bpmn-more')]
   .find((g) => g.querySelector('title')!.textContent!.startsWith(`Actions on ${id}:`))!;
+export const click = (el: Element): void => { act(() => { fireEvent.click(el); }); };
 /** A fresh store and process view before each test, the rendered tree cleaned after. */
 export function canvasTestSetup(): void {
   beforeEach(() => { freshStore(); resetProcessView(); });

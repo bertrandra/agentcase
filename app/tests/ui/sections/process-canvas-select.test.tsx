@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
 import { act, appStore, button, canvasTestSetup, doc, fireEvent, more, Process, readProcess, render } from '../../helpers/processCanvas';
+import { mouseDrag, useIdentityGeometry } from '../../helpers/svgGeometry';
 
 /**
- * 🧩 Process diagram canvas, the selection (owner's requests 2026-11-05): Select several (taps, no Ctrl), the menu acting on the selection
- * (sub-process, scope), how many activities each action acts on. The other canvas edits: process-canvas-edit.test.tsx.
+ * 🧩 Process diagram canvas, the selection (owner's requests 2026-11-05): Select several (taps, no Ctrl), a box drag on the background, the menu
+ * acting on the selection (sub-process, scope), how many activities each action acts on. The other canvas edits: process-canvas-edit.test.tsx.
  */
 canvasTestSetup();
 
@@ -50,5 +51,43 @@ describe('Process diagram canvas selection', { timeout: 90_000 }, () => {
     const items = [...document.querySelectorAll('[role=menuitem]')].map((b) => b.textContent!);
     expect(items).toContain('📦 Create a sub-process (1 activity)');
     expect(items.some((t) => /scope \(1 activity\)$/.test(t))).toBe(true);
+  });
+});
+
+describe('Process diagram canvas box selection', { timeout: 90_000 }, () => {
+  useIdentityGeometry();
+  const frame = () => document.querySelector('.ac-proc-diagram')!;
+  const svgEl = () => frame().querySelector<SVGSVGElement>('.ac-proc-canvas svg')!;
+  const viewBox = () => svgEl().getAttribute('viewBox');
+  /** Each drawn activity with its centre, as the browser draws it. */
+  const shapes = () => [...svgEl().querySelectorAll<SVGGElement>('g.ac-bpmn-activity')].map((g) => {
+    const r = g.querySelector('rect')!, x = +r.getAttribute('x')!, y = +r.getAttribute('y')!;
+    const id = g.querySelector('.ac-bpmn-more title')?.textContent?.replace(/^Actions on (\S+?):.*/, '$1') ?? '';
+    return { g, id, cx: x + +r.getAttribute('width')! / 2, cy: y + +r.getAttribute('height')! / 2 };
+  });
+  const drag = (from: { x: number; y: number }, to: { x: number; y: number }) => mouseDrag({ down: svgEl(), svg: svgEl(), up: svgEl() }, from, to);
+
+  it('with Select several, a drag on the background picks the activities whose centre the box holds, and does not pan', () => {
+    render(<Process />);
+    act(() => { fireEvent.click(button('☑ Select several')); });
+    const first = shapes().find((s) => s.id === 'A002')!, before = viewBox();
+    // a box around A002's centre, 40 px each side
+    drag({ x: first.cx - 40, y: first.cy - 40 }, { x: first.cx + 40, y: first.cy + 40 });
+    const all = shapes(), inside = all.filter((s) => Math.abs(s.cx - first.cx) <= 40 && Math.abs(s.cy - first.cy) <= 40);
+    const outside = all.filter((s) => !inside.some((i) => i.id === s.id));
+    expect(inside.length).toBeGreaterThan(0);
+    expect(outside.length).toBeGreaterThan(0);
+    expect(inside.every((s) => s.g.classList.contains('is-picked') || s.g.classList.contains('is-selected'))).toBe(true);
+    const picked = (s: { g: Element }) => s.g.classList.contains('is-picked') || s.g.classList.contains('is-selected');
+    expect(outside.filter(picked).map((s) => [s.id, s.g.getAttribute('class')])).toEqual([]);
+    expect(viewBox()).toBe(before);
+  });
+
+  it('without Select several the same drag pans the canvas and picks nothing', () => {
+    render(<Process />);
+    const first = shapes().find((s) => s.id === 'A002')!, before = viewBox();
+    drag({ x: first.cx - 40, y: first.cy - 40 }, { x: first.cx + 40, y: first.cy + 40 });
+    expect(viewBox()).not.toBe(before);
+    expect(frame().querySelector('.ac-proc-live')!.textContent).toBe('No activity selected');
   });
 });
