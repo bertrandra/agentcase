@@ -17,6 +17,16 @@ When releasing, follow [docs/BUMP_PROCEDURE.md](docs/BUMP_PROCEDURE.md) (§7 for
 
 ## [Unreleased]
 
+### 🔒 Dependencies: `unzipper` pinned to a patched version (2026-12-21)
+
+- **`npm audit --omit=dev`: 2 high advisories → 0.** ExcelJS 4.4 pulls `unzipper` 0.10 (GHSA-2756-j7rr-9464); `overrides` pins `unzipper` `^0.12.5`,
+  as it already does for `uuid`. The delivered app does not contain `unzipper`: nothing changes for users. CI was red on this step for every pull request.
+
+### 🧪 Process canvas: tests for touch, drag, box selection and export (AGE-130, 2026-12-21)
+
+- One finger pans the canvas or drags the selected activity, two fingers pinch, a 500 ms press opens the menu; drags into and out of a sub-process,
+  across role lanes and of a whole selection; the box selection; the PNG and SVG exports. No change to the app.
+
 ### 🚀 Deployment: scripts/deploy.sh runs on the SiteGround server too (owner, 2026-12-05)
 
 - The deploy tool runs `scripts/deploy.sh` on the server (in `~/app`) with no settings, and the script stopped asking for `SG_HOST`. Without
