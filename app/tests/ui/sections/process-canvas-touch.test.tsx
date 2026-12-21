@@ -2,7 +2,7 @@
 import '../../helpers/pointerShim';   // jsdom has no PointerEvent
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, canvasTestSetup, fireEvent, more, Process, render } from '../../helpers/processCanvas';
-import { identityGeometry } from '../../helpers/svgGeometry';
+import { useIdentityGeometry } from '../../helpers/svgGeometry';
 
 /**
  * 🧩 Process canvas on a touch screen (AGE-130, criteria C2): a finger on an activity that is not selected pans the canvas, two fingers pinch
@@ -51,9 +51,7 @@ describe('Process canvas touch gestures', { timeout: 90_000 }, () => {
 });
 
 describe('Process canvas drag of a selected activity (touch)', { timeout: 90_000 }, () => {
-  let undo: () => void;
-  beforeEach(() => { undo = identityGeometry(); });
-  afterEach(() => { undo(); });
+  useIdentityGeometry();
   it('a finger on a selected activity drags it (a ghost follows), the canvas stays put', () => {
     const finger = (x: number) => ({ pointerId: 1, pointerType: 'touch', button: 0, buttons: 1, clientX: x, clientY: 200 });
     const ghost = () => document.querySelector('.ac-bpmn-ghost');
@@ -71,9 +69,9 @@ describe('Process canvas drag of a selected activity (touch)', { timeout: 90_000
 });
 
 describe('Process canvas long press (touch)', { timeout: 90_000 }, () => {
-  let undo: () => void;
-  beforeEach(() => { vi.useFakeTimers(); undo = identityGeometry(); });
-  afterEach(() => { undo(); vi.useRealTimers(); });
+  useIdentityGeometry();
+  beforeEach(() => { vi.useFakeTimers(); });
+  afterEach(() => { vi.useRealTimers(); });
   it('a press held on an activity for 500 ms opens its menu, and not before', () => {
     render(<Process />);
     act(() => { fireEvent.pointerDown(activity('A002'), { pointerId: 1, pointerType: 'touch', button: 0, buttons: 1, clientX: 450, clientY: 1600 }); });

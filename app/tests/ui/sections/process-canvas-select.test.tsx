@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { act, appStore, button, canvasTestSetup, doc, fireEvent, more, Process, readProcess, render } from '../../helpers/processCanvas';
-import { identityGeometry } from '../../helpers/svgGeometry';
+import { mouseDrag, useIdentityGeometry } from '../../helpers/svgGeometry';
 
 /**
  * 🧩 Process diagram canvas, the selection (owner's requests 2026-11-05): Select several (taps, no Ctrl), a box drag on the background, the menu
@@ -55,9 +55,7 @@ describe('Process diagram canvas selection', { timeout: 90_000 }, () => {
 });
 
 describe('Process diagram canvas box selection', { timeout: 90_000 }, () => {
-  let undo: () => void;
-  beforeEach(() => { undo = identityGeometry(); });
-  afterEach(() => undo());
+  useIdentityGeometry();
   const frame = () => document.querySelector('.ac-proc-diagram')!;
   const svgEl = () => frame().querySelector<SVGSVGElement>('.ac-proc-canvas svg')!;
   const viewBox = () => svgEl().getAttribute('viewBox');
@@ -67,12 +65,7 @@ describe('Process diagram canvas box selection', { timeout: 90_000 }, () => {
     const id = g.querySelector('.ac-bpmn-more title')?.textContent?.replace(/^Actions on (\S+?):.*/, '$1') ?? '';
     return { g, id, cx: x + +r.getAttribute('width')! / 2, cy: y + +r.getAttribute('height')! / 2 };
   });
-  const drag = (from: { x: number; y: number }, to: { x: number; y: number }) => {
-    act(() => { fireEvent.pointerDown(svgEl(), { pointerId: 1, pointerType: 'mouse', button: 0, buttons: 1, clientX: from.x, clientY: from.y }); });
-    // on the SVG: it bubbles to the canvas (the pan) and to the window (the box), as a real pointer does
-    act(() => { fireEvent.pointerMove(svgEl(), { pointerId: 1, pointerType: 'mouse', buttons: 1, clientX: to.x, clientY: to.y }); });
-    act(() => { fireEvent.pointerUp(svgEl(), { pointerId: 1, pointerType: 'mouse', clientX: to.x, clientY: to.y }); });
-  };
+  const drag = (from: { x: number; y: number }, to: { x: number; y: number }) => mouseDrag({ down: svgEl(), svg: svgEl(), up: svgEl() }, from, to);
 
   it('with Select several, a drag on the background picks the activities whose centre the box holds, and does not pan', () => {
     render(<Process />);
