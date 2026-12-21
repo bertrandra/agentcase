@@ -6,7 +6,7 @@ import { identityGeometry } from '../../helpers/svgGeometry';
 
 /**
  * 🧩 Process canvas on a touch screen (AGE-130, criteria C2): a finger on an activity that is not selected pans the canvas, two fingers pinch
- * (zoom at their midpoint), and a press held on an activity (500 ms) opens its menu.
+ * (zoom at their midpoint), a finger on a selected activity drags it, and a press held on an activity (500 ms) opens its menu.
  */
 canvasTestSetup();
 
@@ -47,6 +47,26 @@ describe('Process canvas touch gestures', { timeout: 90_000 }, () => {
       fireEvent.pointerUp(canvas(), { pointerId: 1, pointerType: 'touch', clientX: 300, clientY: 200 });
       fireEvent.pointerUp(canvas(), { pointerId: 2, pointerType: 'touch', clientX: 400, clientY: 200 });
     });
+  });
+});
+
+describe('Process canvas drag of a selected activity (touch)', { timeout: 90_000 }, () => {
+  let undo: () => void;
+  beforeEach(() => { undo = identityGeometry(); });
+  afterEach(() => { undo(); });
+  it('a finger on a selected activity drags it (a ghost follows), the canvas stays put', () => {
+    const finger = (x: number) => ({ pointerId: 1, pointerType: 'touch', button: 0, buttons: 1, clientX: x, clientY: 200 });
+    const ghost = () => document.querySelector('.ac-bpmn-ghost');
+    render(<Process />);
+    act(() => { fireEvent.click(activity('A002')); });
+    expect(frame().querySelector('.ac-proc-live')!.textContent).toMatch(/^Selected: A002 /);
+    const x0 = viewBox()[0]!;
+    act(() => { fireEvent.pointerDown(activity('A002'), finger(300)); });
+    act(() => { fireEvent.pointerMove(canvas(), finger(400)); });
+    expect(ghost()).not.toBeNull();
+    expect(viewBox()[0]!).toBe(x0);
+    act(() => { fireEvent.pointerCancel(window, finger(400)); });
+    expect(ghost()).toBeNull();
   });
 });
 
